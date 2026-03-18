@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConstruLogistics - Gestión de Envíos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Login Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #1e3c72;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 10px;
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid transparent;
+        }
+
+        .role-btn.active {
+            background: #2a5298;
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            width: auto;
+            padding: 10px 20px;
+            background: #e74c3c;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #1e3c72;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .order-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-full {
+            grid-column: 1 / -1;
+        }
+
+        .orders-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .order-card {
+            background: #f8f9fa;
+            border-left: 5px solid #2a5298;
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .order-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .order-card.pending {
+            border-left-color: #f39c12;
+        }
+
+        .order-card.in-progress {
+            border-left-color: #3498db;
+        }
+
+        .order-card.completed {
+            border-left-color: #27ae60;
+            opacity: 0.8;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .order-id {
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-in-progress {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .detail-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            color: #333;
+            margin-top: 3px;
+        }
+
+        .driver-select {
+            margin-top: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+        }
+
+        .btn-info {
+            background: #3498db;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            color: #666;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #1e3c72;
+            border-bottom: 3px solid #1e3c72;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .order-form {
+                grid-template-columns: 1fr;
+            }
+            .order-details {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            display: none;
+            animation: slideInRight 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .materials-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .material-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <h1>🏗️ ConstruLogistics</h1>
+                <p>Sistema de Gestión de Envíos</p>
+            </div>
+            
+            <div class="role-selector">
+                <button class="role-btn active" onclick="selectRole('admin')">👤 Admin</button>
+                <button class="role-btn" onclick="selectRole('driver')">🚛 Driver</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="username" placeholder="Ingrese su usuario" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" placeholder="Ingrese su contraseña" required>
+                </div>
+                <button type="submit">Iniciar Sesión</button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 20px; color: #666; font-size: 14px;">
+                <strong>Demo:</strong> Admin: admin/admin | Driver: driver1/driver1
+            </p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="dashboard container">
+        <div class="header">
+            <div class="user-info">
+                <div class="avatar">A</div>
+                <div>
+                    <h3>Panel de Administrador</h3>
+                    <p>Gestión de órdenes y drivers</p>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalOrders">0</div>
+                <div class="stat-label">Total Órdenes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingOrders">0</div>
+                <div class="stat-label">Pendientes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeDrivers">0</div>
+                <div class="stat-label">Drivers Activos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedToday">0</div>
+                <div class="stat-label">Completadas Hoy</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">➕ Crear Nueva Orden</h2>
+            <form id="orderForm" onsubmit="createOrder(event)">
+                <div class="order-form">
+                    <div class="form-group">
+                        <label>Origen (Recogida)</label>
+                        <input type="text" id="pickupLocation" placeholder="Dirección de recogida" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Destino (Entrega)</label>
+                        <input type="text" id="deliveryLocation" placeholder="Dirección de entrega" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Materiales a Transportar</label>
+                        <input type="text" id="materials" placeholder="Ej: Cemento, Varillas, Arena" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Asignar a Driver</label>
+                        <select id="driverSelect" required>
+                            <option value="">Seleccionar driver...</option>
+                        </select>
+                    </div>
+                    <div class="form-group form-full">
+                        <label>Notas Adicionales</label>
+                        <textarea id="notes" rows="3" placeholder="Instrucciones especiales, horarios, etc."></textarea>
+                    </div>
+                </div>
+                <button type="submit" style="margin-top: 20px;">Crear Orden de Envío</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <div class="tabs">
+                <button class="tab active" onclick="filterOrders('all')">Todas</button>
+                <button class="tab" onclick="filterOrders('pending')">Pendientes</button>
+                <button class="tab" onclick="filterOrders('in-progress')">En Progreso</button>
+                <button class="tab" onclick="filterOrders('completed')">Completadas</button>
+            </div>
+            <h2 class="section-title">📋 Órdenes de Envío</h2>
+            <div id="adminOrdersList" class="orders-list">
+                <!-- Orders will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Driver Dashboard -->
+    <div id="driverDashboard" class="dashboard container">
+        <div class="header">
+            <div class="user-info">
+                <div class="avatar" id="driverAvatar">D</div>
+                <div>
+                    <h3 id="driverName">Panel del Driver</h3>
+                    <p>Mis órdenes asignadas</p>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="myTotalOrders">0</div>
+                <div class="stat-label">Mis Órdenes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="myPending">0</div>
+                <div class="stat-label">Pendientes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="myCompleted">0</div>
+                <div class="stat-label">Completadas</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="tabs">
+                <button class="tab active" onclick="filterMyOrders('all')">Todas</button>
+                <button class="tab" onclick="filterMyOrders('pending')">Pendientes</button>
+                <button class="tab" onclick="filterMyOrders('in-progress')">En Progreso</button>
+                <button class="tab" onclick="filterMyOrders('completed')">Completadas</button>
+            </div>
+            <h2 class="section-title">🚛 Mis Órdenes Asignadas</h2>
+            <div id="driverOrdersList" class="orders-list">
+                <!-- Orders will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Data Management
+        let currentUser = null;
+        let currentRole = 'admin';
+        let orders = [];
+        let drivers = [
+            { id: 'driver1', name: 'Juan Pérez', password: 'driver1', username: 'driver1' },
+            { id: 'driver2', name: 'Carlos López', password: 'driver2', username: 'driver2' },
+            { id: 'driver3', name: 'Miguel García', password: 'driver3', username: 'driver3' }
+        ];
+
+        // Initialize data from localStorage
+        function initData() {
+            const savedOrders = localStorage.getItem('construOrders');
+            const savedDrivers = localStorage.getItem('construDrivers');
+            
+            if (savedOrders) orders = JSON.parse(savedOrders);
+            if (savedDrivers) drivers = JSON.parse(savedDrivers);
+            
+            updateDriverSelect();
+        }
+
+        function saveData() {
+            localStorage.setItem('construOrders', JSON.stringify(orders));
+            localStorage.setItem('construDrivers', JSON.stringify(drivers));
+        }
+
+        // Role Selection
+        function selectRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Login Handler
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (currentRole === 'admin') {
+                if (username === 'admin' && password === 'admin') {
+                    currentUser = { name: 'Administrador', role: 'admin' };
+                    showDashboard('admin');
+                } else {
+                    showToast('Credenciales de administrador incorrectas', 'error');
+                }
+            } else {
+                const driver = drivers.find(d => d.username === username && d.password === password);
+                if (driver) {
+                    currentUser = { ...driver, role: 'driver' };
+                    showDashboard('driver');
+                } else {
+                    showToast('Credenciales de driver incorrectas', 'error');
+                }
+            }
+        }
+
+        function showDashboard(role) {
+            document.getElementById('loginScreen').style.display = 'none';
+            
+            if (role === 'admin') {
+                document.getElementById('adminDashboard').style.display = 'block';
+                updateStats();
+                renderAdminOrders();
+            } else {
+                document.getElementById('driverDashboard').style.display = 'block';
+                document.getElementById('driverName').textContent = `Hola, ${currentUser.name}`;
+                document.getElementById('driverAvatar').textContent = currentUser.name.charAt(0);
+                updateDriverStats();
+                renderDriverOrders();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.getElementById('driverDashboard').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Order Management
+        function createOrder(e) {
+            e.preventDefault();
+            
+            const order = {
+                id: 'ORD-' + Date.now(),
+                pickupLocation: document.getElementById('pickupLocation').value,
+                deliveryLocation: document.getElementById('deliveryLocation').value,
+                materials: document.getElementById('materials').value,
+                driverId: document.getElementById('driverSelect').value,
+                driverName: drivers.find(d => d.id === document.getElementById('driverSelect').value)?.name,
+                notes: document.getElementById('notes').value,
+                status: 'pending',
+                createdAt: new Date().toLocaleString(),
+                completedAt: null
+            };
+
+            orders.push(order);
+            saveData();
+            
+            // Reset form
+            document.getElementById('orderForm').reset();
+            
+            showToast('Orden creada exitosamente');
+            updateStats();
+            renderAdminOrders();
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = newStatus;
+                if (newStatus === 'completed') {
+                    order.completedAt = new Date().toLocaleString();
+                }
+                saveData();
+                showToast(`Orden ${newStatus === 'completed' ? 'completada' : 'actualizada'} exitosamente`);
+                
+                if (currentUser.role === 'admin') {
+                    updateStats();
+                    renderAdminOrders();
+                } else {
+                    updateDriverStats();
+                    renderDriverOrders();
+                }
+            }
+        }
+
+        function deleteOrder(orderId) {
+            if (confirm('¿Está seguro de eliminar esta orden?')) {
+                orders = orders.filter(o => o.id !== orderId);
+                saveData();
+                showToast('Orden eliminada');
+                updateStats();
+                renderAdminOrders();
+            }
+        }
+
+        // Rendering Functions
+        function updateDriverSelect() {
+            const select = document.getElementById('driverSelect');
+            select.innerHTML = '<option value="">Seleccionar driver...</option>';
+            drivers.forEach(driver => {
+                select.innerHTML += `<option value="${driver.id}">${driver.name}</option>`;
+            });
+        }
+
+        function renderAdminOrders(filter = 'all') {
+            const container = document.getElementById('adminOrdersList');
+            let filteredOrders = orders;
+            
+            if (filter !== 'all') {
+                filteredOrders = orders.filter(o => o.status === filter);
+            }
+
+            if (filteredOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No hay órdenes ${filter !== 'all' ? 'en este estado' : ''}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredOrders.map(order => `
+                <div class="order-card ${order.status}">
+                    <div class="order-header">
+                        <span class="order-id">${order.id}</span>
+                        <span class="status-badge status-${order.status.replace('-', '-')}">
+                            ${getStatusText(order.status)}
+                        </span>
+                    </div>
+                    <div class="materials-list">
+                        ${order.materials.split(',').map(m => `<span class="material-tag">${m.trim()}</span>`).join('')}
+                    </div>
+                    <div class="order-details">
+                        <div class="detail-group">
+                            <span class="detail-label">📍 Origen</span>
+                            <span class="detail-value">${order.pickupLocation}</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">🏁 Destino</span>
+                            <span class="detail-value">${order.deliveryLocation}</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">👤 Driver Asignado</span>
+                            <span class="detail-value">${order.driverName}</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">📅 Creada</span>
+                            <span class="detail-value">${order.createdAt}</span>
+                        </div>
+                    </div>
+                    ${order.notes ? `<div style="margin-top: 10px; padding: 10px; background: #fff3cd; border-radius: 5px; font-size: 14px;"><strong>Notas:</strong> ${order.notes}</div>` : ''}
+                    <div class="action-buttons">
+                        ${order.status !== 'completed' ? `
+                            ${order.status === 'pending' ? `<button class="btn-small btn-info" onclick="updateOrderStatus('${order.id}', 'in-progress')">Iniciar</button>` : ''}
+                            ${order.status === 'in-progress' ? `<button class="btn-small btn-success" onclick="updateOrderStatus('${order.id}', 'completed')">Completar</button>` : ''}
+                        ` : ''}
+                        <button class="btn-small logout-btn" onclick="deleteOrder('${order.id}')">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDriverOrders(filter = 'all') {
+            const container = document.getElementById('driverOrdersList');
+            let myOrders = orders.filter(o => o.driverId === currentUser.id);
+            
+            if (filter !== 'all') {
+                myOrders = myOrders.filter(o => o.status === filter);
+            }
+
+            if (myOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No tienes órdenes ${filter !== 'all' ? 'en este estado' : 'asignadas'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = myOrders.map(order => `
+                <div class="order-card ${order.status}">
+                    <div class="order-header">
+                        <span class="order-id">${order.id}</span>
+                        <span class="status-badge status-${order.status.replace('-', '-')}">
+                            ${getStatusText(order.status)}
+                        </span>
+                    </div>
+                    <div class="materials-list">
+                        ${order.materials.split(',').map(m => `<span class="material-tag">${m.trim()}</span>`).join('')}
+                    </div>
+                    <div class="order-details">
+                        <div class="detail-group">
+                            <span class="detail-label">📍 Recoger en</span>
+                            <span class="detail-value">${order.pickupLocation}</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">🏁 Entregar en</span>
+                            <span class="detail-value">${order.deliveryLocation}</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">📅 Fecha</span>
+                            <span class="detail-value">${order.createdAt}</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">⏱️ Estado</span>
+                            <span class="detail-value">${getStatusText(order.status)}</span>
+                        </div>
+                    </div>
+                    ${order.notes ? `<div style="margin-top: 10px; padding: 10px; background: #fff3cd; border-radius: 5px; font-size: 14px;"><strong>Instrucciones:</strong> ${order.notes}</div>` : ''}
+                    <div class="action-buttons">
+                        ${order.status === 'pending' ? `
+                            <button class="btn-small btn-info" onclick="updateOrderStatus('${order.id}', 'in-progress')">Iniciar Viaje</button>
+                        ` : ''}
+                        ${order.status === 'in-progress' ? `
+                            <button class="btn-small btn-success" onclick="updateOrderStatus('${order.id}', 'completed')">Marcar Completado</button>
+                        ` : ''}
+                        ${order.status === 'completed' ? `
+                            <span style="color: #27ae60; font-weight: bold;">✓ Completado el ${order.completedAt}</span>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'Pendiente',
+                'in-progress': 'En Progreso',
+                'completed': 'Completado'
+            };
+            return statusMap[status] || status;
+        }
+
+        // Stats
+        function updateStats() {
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('pendingOrders').textContent = orders.filter(o => o.status === 'pending').length;
+            document.getElementById('activeDrivers').textContent = drivers.length;
+            
+            const today = new Date().toDateString();
+            const completedToday = orders.filter(o => o.status === 'completed' && 
+                new Date(o.completedAt).toDateString() === today).length;
+            document.getElementById('completedToday').textContent = completedToday;
+        }
+
+        function updateDriverStats() {
+            const myOrders = orders.filter(o => o.driverId === currentUser.id);
+            document.getElementById('myTotalOrders').textContent = myOrders.length;
+            document.getElementById('myPending').textContent = myOrders.filter(o => o.status === 'pending').length;
+            document.getElementById('myCompleted').textContent = myOrders.filter(o => o.status === 'completed').length;
+        }
+
+        // Filters
+        function filterOrders(status) {
+            document.querySelectorAll('#adminDashboard .tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            renderAdminOrders(status);
+        }
+
+        function filterMyOrders(status) {
+            document.querySelectorAll('#driverDashboard .tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            renderDriverOrders(status);
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = type === 'error' ? '#e74c3c' : '#27ae60';
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize
+        initData();
+    </script>
+</body>
+</html>
